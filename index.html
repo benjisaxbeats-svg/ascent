@@ -72,7 +72,7 @@ h2{font-size:clamp(40px,8vw,112px);line-height:1.05;margin-bottom:16px}
 .rt div{display:grid;grid-template-columns:70px 1fr auto;gap:16px;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--ln);transition:padding .3s,color .3s;color:var(--mu);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
 .rt div:hover{padding-left:16px;color:var(--fg)}
 .rt .a{font:400 clamp(26px,5vw,60px) Cinzel,Georgia,serif;line-height:1.1;letter-spacing:.02em;font-variant-numeric:lining-nums tabular-nums}
-.rt .dn{color:var(--fg)}.rt .dn .a{color:var(--ac)}.rt .cu{color:var(--fg);box-shadow:inset 3px 0 var(--ac);padding-left:18px}
+.rt div[data-r]{cursor:pointer}.rt .dn{color:var(--fg)}.rt .dn .a{color:var(--ac)}.rt .cu{color:var(--fg);box-shadow:inset 3px 0 var(--ac);padding-left:18px}
 .cream{position:relative;z-index:1;background:#F4EFE6;color:#090808;--bg:#F4EFE6;--fg:#090808;--mu:#6b625b;--ln:rgba(9,8,8,.2)}
 .rk{display:flex;align-items:baseline;gap:18px;border-bottom:1px solid var(--ln);padding:8px 0}
 .rk .a{font:400 clamp(30px,6.5vw,84px) Cinzel,Georgia,serif;text-transform:uppercase;line-height:1.1;letter-spacing:.03em;color:transparent;-webkit-text-stroke:1px var(--mu);transition:all .4s}
@@ -183,13 +183,13 @@ function render(){
   $("streak").textContent=fin?(I?"Session complete":"Mission complete"):I?"Interval "+(D+1)+" of "+T:"Day "+(di+1)+" of "+days;
   $("h1").textContent=I?"The Session":"The Climb";$("h2").textContent=I?"Schedule":"The Route";
   $("rsub").textContent=I?"Every "+S.iv.mins+" minutes, one target. Gold outline marks the current time slot.":"Every trading day, one target. Weekends are skipped.";
-  $("csub").textContent=fin?(I?"Session done. Reset to run it again.":"You reached the summit. Reset to climb again."):I?"Tap each interval as you complete it. Finished ones disappear; use Undo to bring the last one back.":"Tap each step as you complete it. Day "+(di+1)+" of "+days+".";
+  $("csub").textContent=fin?(I?"Session done. Reset to run it again.":"You reached the summit. Reset to climb again."):I?"Tap each interval as you complete it. Finished ones disappear, here and in the Route. Use Undo to bring the last one back.":"Tap each step as you complete it. Day "+(di+1)+" of "+days+".";
   if(I){for(var k=1;k<=T;k++){var on=D>=k,nx=D+1===k;if(on)continue;h+='<button class="st'+(on?" on":"")+(nx?" nx":"")+(nw===k?" nw":"")+'" data-s="'+k+'"'+(on||nx?"":" disabled")+'><div class="k" style="font-size:46px">'+tm(hm(S.iv.from)+(k-1)*S.iv.mins)+'</div><b>'+fm(v(k))+'</b><small>'+(on?"Done":nw===k?"Now":"Target")+'</small></button>'}}
   else if(!fin){var s0=dS(di),b0=dEnd(di);for(var k=s0+1;k<=b0;k++){var on=D>=k,nx=D+1===k;h+='<button class="st'+(on?" on":"")+(nx?" nx":"")+'" data-s="'+k+'"'+(on||nx?"":" disabled")+'><div class="k">'+(k-s0)+'</div><b>'+fm(v(k))+'</b><small>'+(on?"Done":"Step")+'</small></button>'}}
   $("steps").innerHTML=h;
   $("tgt").textContent=fin?"":I?"Next target · "+fm(v(D+1)):"Day target · "+fm(v(dEnd(di)));
   h="";
-  if(I){for(var k=1;k<=T;k++){var c=D>=k?"dn":(D+1===k?"cu":"");h+='<div class="'+c+'"><span>'+tm(hm(S.iv.from)+(k-1)*S.iv.mins)+'</span><span class="a">'+fm(v(k))+'</span><span>'+(c==="dn"?"✓":"")+'</span></div>'}}
+  if(I){for(var k=1;k<=T;k++){if(D>=k)continue;var c=D+1===k?"cu":"";h+='<div class="'+c+'" data-r="'+k+'"><span>'+tm(hm(S.iv.from)+(k-1)*S.iv.mins)+'</span><span class="a">'+fm(v(k))+'</span><span>'+(c==="dn"?"✓":"")+'</span></div>'}}
   else for(var i=0;i<days;i++){var c=D>=dEnd(i)?"dn":(i===di?"cu":"");h+='<div class="'+c+'"><span>D'+(i+1)+'</span><span class="a">'+fm(v(dEnd(i)))+'</span><span>'+(dEnd(i)-dS(i))+' steps'+(c==="dn"?" ✓":"")+'</span></div>'}
   $("rt").innerHTML=h;
   var ri=rank();h="";RANKS.forEach(function(r,i){h+='<div class="rk'+(i<=ri?" ok":"")+(i===ri?" me":"")+'"><span class="a">'+r[0]+'</span><em>'+Math.round(r[1]*100)+'%</em></div>'});$("rk").innerHTML=h;
@@ -197,7 +197,7 @@ function render(){
 }
 function setup(){var f=M==="d"?[["start","Start"],["goal","Goal"],["pct","Step gain %"],["date","Start date","date"]]:[["start","Start"],["pct","Gain % per interval"],["mins","Minutes per interval"],["from","Session start","time"],["to","Session end","time"]],h="";
   f.forEach(function(x){h+='<div><label>'+x[1]+'</label><input type="'+(x[2]||"number")+'" '+(x[2]?"":'inputmode="decimal" step="any" ')+'data-k="'+x[0]+'" value="'+A()[x[0]]+'"></div>'});if(M==="d"){h+='<div style="grid-column:1/-1"><label>Steps per day · type how many for each day</label><div class="dg">';for(var i=0;i<daysN();i++)h+='<div><small>'+dt(i)+'</small><input type="number" inputmode="numeric" min="1" max="100" data-d="'+i+'" value="'+pd(i)+'"></div>';h+='</div></div>'}$("set").innerHTML=h}
-document.addEventListener("click",function(e){var b=e.target.closest("[data-s]");if(b&&!b.disabled){var n=+b.dataset.s;A().done=n===A().done?n-1:n;save();render();return}
+document.addEventListener("click",function(e){var r=e.target.closest("[data-r]");if(r){A().done=+r.dataset.r;save();render();return}var b=e.target.closest("[data-s]");if(b&&!b.disabled){var n=+b.dataset.s;A().done=n===A().done?n-1:n;save();render();return}
   var m=e.target.closest("[data-m]");if(m&&m.dataset.m!==M){M=m.dataset.m;save();setup();render()}});
 $("undo").onclick=function(){A().done=Math.max(0,A().done-1);save();render()};
 $("reset").onclick=function(){if(confirm("Reset progress for this page?")){A().done=0;save();render()}};
